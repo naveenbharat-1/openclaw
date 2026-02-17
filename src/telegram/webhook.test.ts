@@ -1,20 +1,28 @@
 import { describe, expect, it, vi } from "vitest";
-import { startTelegramWebhook } from "./webhook.js";
 
-const handlerSpy = vi.fn(
-  (_req: unknown, res: { writeHead: (status: number) => void; end: (body?: string) => void }) => {
-    res.writeHead(200);
-    res.end("ok");
+const { handlerSpy, setWebhookSpy, stopSpy, webhookCallbackSpy, createTelegramBotSpy } = vi.hoisted(
+  () => {
+    const handlerSpy = vi.fn(
+      (
+        _req: unknown,
+        res: { writeHead: (status: number) => void; end: (body?: string) => void },
+      ) => {
+        res.writeHead(200);
+        res.end("ok");
+      },
+    );
+    const setWebhookSpy = vi.fn();
+    const stopSpy = vi.fn();
+    const webhookCallbackSpy = vi.fn(() => handlerSpy);
+
+    const createTelegramBotSpy = vi.fn(() => ({
+      api: { setWebhook: setWebhookSpy },
+      stop: stopSpy,
+    }));
+
+    return { handlerSpy, setWebhookSpy, stopSpy, webhookCallbackSpy, createTelegramBotSpy };
   },
 );
-const setWebhookSpy = vi.fn();
-const stopSpy = vi.fn();
-const webhookCallbackSpy = vi.fn(() => handlerSpy);
-
-const createTelegramBotSpy = vi.fn(() => ({
-  api: { setWebhook: setWebhookSpy },
-  stop: stopSpy,
-}));
 
 vi.mock("grammy", async (importOriginal) => {
   const actual = await importOriginal<typeof import("grammy")>();
@@ -27,6 +35,8 @@ vi.mock("grammy", async (importOriginal) => {
 vi.mock("./bot.js", () => ({
   createTelegramBot: createTelegramBotSpy,
 }));
+
+import { startTelegramWebhook } from "./webhook.js";
 
 describe("startTelegramWebhook", () => {
   it("starts server, registers webhook, and serves health", async () => {

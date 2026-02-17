@@ -1,64 +1,70 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { OpenClawConfig } from "../config/config.js";
 
-const mockPrimary = {
-  search: vi.fn(async () => []),
-  readFile: vi.fn(async () => ({ text: "", path: "MEMORY.md" })),
-  status: vi.fn(() => ({
-    backend: "qmd" as const,
-    provider: "qmd",
-    model: "qmd",
-    requestedProvider: "qmd",
-    files: 0,
-    chunks: 0,
-    dirty: false,
-    workspaceDir: "/tmp",
-    dbPath: "/tmp/index.sqlite",
-    sources: ["memory" as const],
-    sourceCounts: [{ source: "memory" as const, files: 0, chunks: 0 }],
-  })),
-  sync: vi.fn(async () => {}),
-  probeEmbeddingAvailability: vi.fn(async () => ({ ok: true })),
-  probeVectorAvailability: vi.fn(async () => true),
-  close: vi.fn(async () => {}),
-};
+const { mockPrimary, fallbackSearch, fallbackManager, mockMemoryIndexGet } = vi.hoisted(() => {
+  const mockPrimary = {
+    search: vi.fn(async () => []),
+    readFile: vi.fn(async () => ({ text: "", path: "MEMORY.md" })),
+    status: vi.fn(() => ({
+      backend: "qmd" as const,
+      provider: "qmd",
+      model: "qmd",
+      requestedProvider: "qmd",
+      files: 0,
+      chunks: 0,
+      dirty: false,
+      workspaceDir: "/tmp",
+      dbPath: "/tmp/index.sqlite",
+      sources: ["memory" as const],
+      sourceCounts: [{ source: "memory" as const, files: 0, chunks: 0 }],
+    })),
+    sync: vi.fn(async () => {}),
+    probeEmbeddingAvailability: vi.fn(async () => ({ ok: true })),
+    probeVectorAvailability: vi.fn(async () => true),
+    close: vi.fn(async () => {}),
+  };
 
-const fallbackSearch = vi.fn(async () => [
-  {
-    path: "MEMORY.md",
-    startLine: 1,
-    endLine: 1,
-    score: 1,
-    snippet: "fallback",
-    source: "memory" as const,
-  },
-]);
+  const fallbackSearch = vi.fn(async () => [
+    {
+      path: "MEMORY.md",
+      startLine: 1,
+      endLine: 1,
+      score: 1,
+      snippet: "fallback",
+      source: "memory" as const,
+    },
+  ]);
 
-const fallbackManager = {
-  search: fallbackSearch,
-  readFile: vi.fn(async () => ({ text: "", path: "MEMORY.md" })),
-  status: vi.fn(() => ({
-    backend: "builtin" as const,
-    provider: "openai",
-    model: "text-embedding-3-small",
-    requestedProvider: "openai",
-    files: 0,
-    chunks: 0,
-    dirty: false,
-    workspaceDir: "/tmp",
-    dbPath: "/tmp/index.sqlite",
-  })),
-  sync: vi.fn(async () => {}),
-  probeEmbeddingAvailability: vi.fn(async () => ({ ok: true })),
-  probeVectorAvailability: vi.fn(async () => true),
-  close: vi.fn(async () => {}),
-};
+  const fallbackManager = {
+    search: fallbackSearch,
+    readFile: vi.fn(async () => ({ text: "", path: "MEMORY.md" })),
+    status: vi.fn(() => ({
+      backend: "builtin" as const,
+      provider: "openai",
+      model: "text-embedding-3-small",
+      requestedProvider: "openai",
+      files: 0,
+      chunks: 0,
+      dirty: false,
+      workspaceDir: "/tmp",
+      dbPath: "/tmp/index.sqlite",
+    })),
+    sync: vi.fn(async () => {}),
+    probeEmbeddingAvailability: vi.fn(async () => ({ ok: true })),
+    probeVectorAvailability: vi.fn(async () => true),
+    close: vi.fn(async () => {}),
+  };
 
-const mockMemoryIndexGet = vi.fn(async () => fallbackManager);
+  const mockMemoryIndexGet = vi.fn(async () => fallbackManager);
+
+  return { mockPrimary, fallbackSearch, fallbackManager, mockMemoryIndexGet };
+});
+
+const createQmdManagerMock = vi.fn(async () => mockPrimary);
 
 vi.mock("./qmd-manager.js", () => ({
   QmdMemoryManager: {
-    create: vi.fn(async () => mockPrimary),
+    create: createQmdManagerMock,
   },
 }));
 
