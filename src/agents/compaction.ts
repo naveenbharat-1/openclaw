@@ -1,11 +1,8 @@
 import type { AgentMessage } from "@mariozechner/pi-agent-core";
 import type { ExtensionContext } from "@mariozechner/pi-coding-agent";
 import { estimateTokens, generateSummary } from "@mariozechner/pi-coding-agent";
-<<<<<<< HEAD
 import { retryAsync } from "../infra/retry.js";
-=======
 import { createSubsystemLogger } from "../logging/subsystem.js";
->>>>>>> d20add682 (refactor: replace console.warn with SubsystemLogger in compaction.ts)
 import { DEFAULT_CONTEXT_TOKENS } from "./defaults.js";
 import { repairToolUseResultPairing, stripToolResultDetails } from "./session-transcript-repair.js";
 

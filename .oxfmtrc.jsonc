@@ -17,5 +17,7 @@
     "src/auto-reply/reply/export-html/",
     "Swabble/",
     "vendor/",
+    "src/auto-reply/reply/export-html/template.css",
+    "src/auto-reply/reply/export-html/template.css",
   ],
 }
